@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A350 Maintenance Assistant</title>
+    <style>
+        :root {
+            --airbus-blue: #005596;
+            --airbus-light-blue: #0078c8;
+            --warning: #ff6b35;
+            --caution: #ffa500;
+            --normal: #00a650;
+            --background: #1a1a1a;
+            --panel: #2d2d2d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: white;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--airbus-blue), var(--airbus-light-blue));
+            padding: 2rem;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #00457c;
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .logo p {
+            opacity: 0.9;
+        }
+        
+        .search-box {
+            background-color: #3a3a3a;
+            border: 1px solid #555;
+            border-radius: 25px;
+            padding: 1rem 1.5rem;
+            color: white;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--airbus-light-blue);
+        }
+        
+        .message-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .message-card {
+            background: linear-gradient(145deg, #3a3a3a, #2d2d2d);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .message-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .message-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .message-card.caution {
+            border-left-color: var(--caution);
+        }
+        
+        .message-card.normal {
+            border-left-color: var(--normal);
+        }
+        
+        .message-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .message-code {
+            font-family: monospace;
+            background-color: #000;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .steps-container {
+            background-color: #3a3a3a;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .step {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #2d2d2d;
+            border-radius: 5px;
+            border-left: 4px solid var(--airbus-light-blue);
+        }
+        
+        .step-number {
+            font-weight: bold;
+            color: var(--airbus-light-blue);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <h1>🛩️ A350 Maintenance Assistant</h1>
+            <p>ECAM Troubleshooting • Dispatch Messages • System Status</p>
+        </div>
+    </div>
+    
+    <input type="text" class="search-box" placeholder="🔍 Search ECAM messages, fault codes, or procedures...">
+    
+    <div class="message-grid">
+        <div class="message-card warning" data-message="ENG1_FAIL">
+            <div class="message-title">
+                ENG 1 FAIL
+                <span class="message-code">34-10-01</span>
+            </div>
+            <p>Engine 1 failure indication</p>
+        </div>
+        
+        <div class="message-card warning" data-message="HYD_G_LO_PR">
+            <div class="message-title">
+                HYD G LO PR
+                <span class="message-code">29-11-03</span>
+            </div>
+            <p>Green hydraulic system low pressure</p>
+        </div>
+        
+        <div class="message-card warning" data-message="ELEC_AC1_FAIL">
+            <div class="message-title">
+                ELEC AC 1 FAIL
+                <span class="message-code">24-10-02</span>
+            </div>
+            <p>AC Bus 1 electrical failure</p>
+        </div>
+        
+        <div class="message-card caution" data-message="FUEL_IMBALANCE">
+            <div class="message-title">
+                FUEL IMBALANCE
+                <span class="message-code">28-12-01</span>
+            </div>
+            <p>Fuel imbalance between tanks</p>
+        </div>
+        
+        <div class="message-card normal" data-message="APU_AVAIL">
+            <div class="message-title">
+                APU AVAIL
+                <span class="message-code">49-10-01</span>
+            </div>
+            <p>APU available for operation</p>
+        </div>
+    </div>
+    
+    <div id="troubleshooting-steps" class="steps-container">
+        <h3>Troubleshooting Steps</h3>
+        <div id="steps-content"></div>
+    </div>
+
+    <script>
+        // Troubleshooting data
+        const troubleshootingData = {
+            'ENG1_FAIL': [
+                'Verify engine parameters on ECAM',
+                'Check engine oil pressure and quantity',
+                'Inspect engine for visible damage',
+                'Review engine vibration indicators',
+                'Consult QRH for engine shutdown procedure'
+            ],
+            'HYD_G_LO_PR': [
+                'Check hydraulic fluid quantity',
+                'Inspect for leaks in green system',
+                'Monitor hydraulic pressure trends',
+                'Check associated system operations',
+                'Review MEL for dispatch considerations'
+            ],
+            'ELEC_AC1_FAIL': [
+                'Check IDG parameters',
+                'Verify generator line contactor status',
+                'Inspect electrical panel for faults',
+                'Check bus tie configuration',
+                'Review electrical load shedding'
+            ],
+            'FUEL_IMBALANCE': [
+                'Check fuel quantities in all tanks',
+                'Verify fuel pump operation',
+                'Consider crossfeed procedures',
+                'Monitor fuel balance during flight',
+                'Review fuel system synoptics'
+            ]
+        };
+
+        // Message card click handler
+        document.querySelectorAll('.message-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const messageCode = this.getAttribute('data-message');
+                showTroubleshooting(messageCode);
+            });
+        });
+
+        function showTroubleshooting(messageCode) {
+            const stepsContainer = document.getElementById('troubleshooting-steps');
+            const stepsContent = document.getElementById('steps-content');
+            
+            if (troubleshootingData[messageCode]) {
+                stepsContent.innerHTML = '';
+                
+                troubleshootingData[messageCode].forEach((step, index) => {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = 'step';
+                    stepElement.innerHTML = `
+                        <div class="step-number">Step ${index + 1}</div>
+                        <div>${step}</div>
+                    `;
+                    stepsContent.appendChild(stepElement);
+                });
+                
+                stepsContainer.style.display = 'block';
+                stepsContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Search functionality
+        document.querySelector('.search-box').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            document.querySelectorAll('.message-card').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
